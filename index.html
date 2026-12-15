@@ -1,0 +1,314 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CelebrityVerse AI</title>
+<style>
+:root{
+--bg:#090b16;--panel:#15192b;--card:#202640;
+--text:#fff;--muted:#a9aec2;--accent:#a78bfa;
+--pink:#ec4899;--border:#343a55
+}
+body.light{
+--bg:#f5f3fc;--panel:#fff;--card:#eeebfa;
+--text:#19152b;--muted:#68677d;--border:#ddd8eb
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);
+font-family:Arial,sans-serif;transition:.2s}
+header{position:sticky;top:0;z-index:5;
+background:var(--panel);border-bottom:1px solid var(--border);
+padding:17px 6%;display:flex;justify-content:space-between;
+align-items:center}
+.logo{font-size:22px;font-weight:bold;color:var(--accent)}
+nav{display:flex;gap:15px;align-items:center}
+nav a{color:var(--text);text-decoration:none;font-size:13px}
+button{cursor:pointer;border:0;border-radius:9px;
+padding:11px 15px;font-weight:bold}
+.primary{background:linear-gradient(120deg,var(--accent),var(--pink));color:white}
+.secondary{background:var(--card);color:var(--text);border:1px solid var(--border)}
+.hero{text-align:center;padding:65px 15px 35px}
+.hero h1{font-size:clamp(34px,6vw,60px);margin-bottom:14px}
+.gradient{background:linear-gradient(90deg,var(--accent),var(--pink));
+-webkit-background-clip:text;color:transparent}
+.hero p,.muted{color:var(--muted);line-height:1.6}
+.search{max-width:650px;margin:25px auto;display:flex;gap:8px}
+input,textarea{background:var(--bg);color:var(--text);
+border:1px solid var(--border);border-radius:9px;padding:13px;
+outline:none;font:inherit}
+.search input{flex:1;min-width:0}
+section{padding:30px 6%}
+h2{margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:17px}
+.card{background:var(--panel);border:1px solid var(--border);
+border-radius:14px;padding:18px;line-height:1.6}
+.card h3{margin-bottom:7px}
+.card p{color:var(--muted);font-size:13px;margin-bottom:12px}
+.categories{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.category{background:var(--card);color:var(--text)}
+.category.active{background:var(--accent);color:white}
+.chat{max-width:850px;margin:auto;background:var(--panel);
+border:1px solid var(--border);border-radius:15px;overflow:hidden}
+.chat-head{padding:18px;background:var(--card)}
+.messages{height:380px;overflow-y:auto;padding:18px}
+.message{padding:13px;border-radius:12px;margin-bottom:12px;
+max-width:88%;white-space:pre-wrap;line-height:1.6}
+.bot{background:var(--card)}
+.user{background:#7454d6;color:white;margin-left:auto}
+.chat-input{display:flex;gap:8px;padding:12px;
+border-top:1px solid var(--border)}
+.chat-input input{flex:1;min-width:0}
+.status{font-size:12px;color:var(--muted);padding:0 15px 10px}
+.profile{background:var(--panel);padding:20px;
+border:1px solid var(--border);border-radius:13px;margin-bottom:15px}
+.profile p{color:var(--muted);line-height:1.7;margin:10px 0}
+.profile a{color:var(--accent)}
+footer{text-align:center;padding:35px;background:var(--panel);
+color:var(--muted);margin-top:40px}
+@media(max-width:650px){
+nav a{display:none}header{padding:15px 4%}
+section{padding:25px 4%}.hero{padding-top:45px}
+.messages{height:350px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">✨ CelebrityVerse</div>
+ <nav>
+  <a href="#discover">Discover</a>
+  <a href="#favorites">Favorites</a>
+  <a href="#assistant">AI Assistant</a>
+  <button class="secondary" onclick="theme()">☀️/🌙</button>
+ </nav>
+</header>
+
+<div class="hero">
+ <h1>Welcome to <span class="gradient">CelebrityVerse AI</span></h1>
+ <p>Your universe of celebrities, stars and fictional characters.</p>
+ <div class="search">
+  <input id="search" placeholder="Search a celebrity or character..."
+   onkeydown="if(event.key==='Enter')searchPerson()">
+  <button class="primary" onclick="searchPerson()">Search</button>
+ </div>
+</div>
+
+<section id="results" hidden>
+ <h2>🔎 Search results</h2>
+ <div id="resultList"></div>
+</section>
+
+<section id="discover">
+ <h2>🌟 Discover famous people</h2>
+ <div class="categories">
+  <button class="category active" onclick="category('All',this)">All</button>
+  <button class="category" onclick="category('Actors',this)">Actors</button>
+  <button class="category" onclick="category('Musicians',this)">Musicians</button>
+  <button class="category" onclick="category('Athletes',this)">Athletes</button>
+  <button class="category" onclick="category('Authors',this)">Authors</button>
+  <button class="category" onclick="category('Fictional',this)">Fictional</button>
+ </div>
+ <div class="grid" id="people"></div>
+</section>
+
+<section id="favorites">
+ <h2>❤️ My favorites</h2>
+ <div class="grid" id="saved"></div>
+</section>
+
+<section id="assistant">
+ <h2>🤖 CelebrityVerse AI Assistant</h2>
+ <p class="muted" style="margin-bottom:18px">
+ Ask questions, compare celebrities, explore books and movies,
+ or discover interesting facts.
+ </p>
+ <div class="chat">
+  <div class="chat-head">
+   <strong>✨ Your AI Celebrity Expert</strong>
+   <p class="muted" style="font-size:12px;margin-top:6px">
+    Powered by Gemini AI
+   </p>
+  </div>
+  <div class="messages" id="messages">
+   <div class="message bot">
+    Hey! Welcome to CelebrityVerse! 🌟
+
+    I'm your celebrity expert. Ask me about Harry Potter,
+    Taylor Swift, Magnus Chase, actors, musicians, books,
+    movies or anyone famous!
+   </div>
+  </div>
+  <div class="status" id="status">Ready to chat</div>
+  <div class="chat-input">
+   <input id="question" placeholder="Ask Celebrity AI anything..."
+    onkeydown="if(event.key==='Enter')send()">
+   <button class="primary" id="send" onclick="send()">Send</button>
+  </div>
+ </div>
+</section>
+
+<footer>
+ <h3>✨ CelebrityVerse AI</h3>
+ <p>Explore. Discover. Learn. Have fun.</p>
+ <p style="margin-top:10px">© 2026 CelebrityVerse</p>
+</footer>
+
+<script>
+const people=[
+["Harry Potter","Fictional"],
+["Hermione Granger","Fictional"],
+["Magnus Chase","Fictional"],
+["Annabeth Chase","Fictional"],
+["Taylor Swift","Musicians"],
+["Ariana Grande","Musicians"],
+["Beyoncé","Musicians"],
+["Zendaya","Actors"],
+["Tom Holland","Actors"],
+["Robert Downey Jr.","Actors"],
+["Lionel Messi","Athletes"],
+["Cristiano Ronaldo","Athletes"],
+["J.K. Rowling","Authors"],
+["Rick Riordan","Authors"]
+];
+
+let favorites=JSON.parse(localStorage.getItem("cvFavorites")||"[]");
+let history=[];
+let activeCategory="All";
+
+function theme(){
+ document.body.classList.toggle("light");
+ localStorage.setItem("cvTheme",
+ document.body.classList.contains("light")?"light":"dark");
+}
+if(localStorage.getItem("cvTheme")==="light")
+ document.body.classList.add("light");
+
+function makeCard(person){
+ const box=document.createElement("div");
+ box.className="card";
+ const name=document.createElement("h3");
+ name.textContent=person[0];
+ const type=document.createElement("p");
+ type.textContent=person[1]+" • Explore their story";
+ const actions=document.createElement("div");
+ const view=document.createElement("button");
+ view.className="primary";
+ view.textContent="Explore";
+ view.onclick=()=>{document.getElementById("search").value=person[0];searchPerson()};
+ const fav=document.createElement("button");
+ fav.className="secondary";
+ fav.textContent=favorites.includes(person[0])?"❤️":"♡";
+ fav.style.marginLeft="7px";
+ fav.onclick=()=>{
+  favorites=favorites.includes(person[0])
+   ?favorites.filter(x=>x!==person[0]):[...favorites,person[0]];
+  localStorage.setItem("cvFavorites",JSON.stringify(favorites));
+  render();
+ };
+ actions.append(view,fav);
+ box.append(name,type,actions);
+ return box;
+}
+
+function render(){
+ const list=activeCategory==="All"?people:
+ people.filter(p=>p[1]===activeCategory);
+ const grid=document.getElementById("people");
+ grid.replaceChildren(...list.map(makeCard));
+ const saved=document.getElementById("saved");
+ const favs=favorites.map(name=>[name,"Favorite"]);
+ saved.replaceChildren(...favs.map(makeCard));
+ if(!favs.length)saved.textContent="Your favorite people will appear here.";
+}
+
+function category(type,button){
+ activeCategory=type;
+ document.querySelectorAll(".category").forEach(
+  b=>b.classList.remove("active"));
+ button.classList.add("active");
+ render();
+}
+
+async function searchPerson(){
+ const query=document.getElementById("search").value.trim();
+ if(!query)return;
+ const section=document.getElementById("results");
+ const output=document.getElementById("resultList");
+ section.hidden=false;
+ output.textContent="Searching...";
+ try{
+  const url="https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch="
+   +encodeURIComponent(query)+"&format=json&origin=*&srlimit=5";
+  const response=await fetch(url);
+  if(!response.ok)throw Error();
+  const data=await response.json();
+  output.replaceChildren();
+  if(!data.query.search.length){
+   output.textContent="No results found.";return;
+  }
+  for(const item of data.query.search){
+   const article=document.createElement("div");
+   article.className="profile";
+   const title=document.createElement("h3");
+   title.textContent=item.title;
+   const description=document.createElement("p");
+   description.textContent=item.snippet.replace(/<[^>]*>/g,"");
+   const link=document.createElement("a");
+   link.href="https://en.wikipedia.org/wiki/"+encodeURIComponent(item.title.replace(/ /g,"_"));
+   link.target="_blank";link.rel="noopener noreferrer";
+   link.textContent="Read article ↗";
+   article.append(title,description,link);
+   output.append(article);
+  }
+ }catch(e){output.textContent="Search unavailable. Check your connection."}
+}
+
+function addMessage(text,who){
+ const div=document.createElement("div");
+ div.className="message "+who;
+ div.textContent=text;
+ const messages=document.getElementById("messages");
+ messages.append(div);
+ messages.scrollTop=messages.scrollHeight;
+ return div;
+}
+
+async function send(){
+ const input=document.getElementById("question");
+ const question=input.value.trim();
+ if(!question)return;
+ input.value="";
+ addMessage(question,"user");
+ history.push({role:"user",text:question});
+ const reply=addMessage("Thinking...","bot");
+ const status=document.getElementById("status");
+ const button=document.getElementById("send");
+ button.disabled=true;
+ status.textContent="CelebrityVerse AI is thinking...";
+ try{
+  const response=await fetch("/api/chat",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({messages:history.slice(-12)})
+  });
+  const data=await response.json();
+  if(!response.ok)throw Error(data.error||"AI service unavailable");
+  reply.textContent=data.reply;
+  history.push({role:"assistant",text:data.reply});
+  history=history.slice(-12);
+  status.textContent="Ready to chat";
+ }catch(error){
+  reply.textContent="Sorry! I couldn't reach the AI right now. "+error.message;
+  status.textContent="Connection issue";
+  history.pop();
+ }
+ button.disabled=false;
+ input.focus();
+}
+
+render();
+</script>
+</body>
+</html>
